@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gist-proxy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gist-proxy
+  template:
+    metadata:
+      labels:
+        app: gist-proxy
+    spec:
+      containers:
+        - name: gist-proxy
+          image: your-docker-image:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: github-token
+                  key: token
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
